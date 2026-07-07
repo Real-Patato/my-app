@@ -36,7 +36,8 @@ export default function TodoPage() {
 
   return (
     <div className="p-8 max-w-md mx-auto container">
-      
+      <div className="text-green-700 text-[50px] text-center font-bold">Geeksforgeeks</div>
+      <div className="font-bold text-[50px] text-black text-center">Todo list</div>
       <div className="flex gap-2 mb-4">
         <input
         
