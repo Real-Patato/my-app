@@ -1,29 +1,48 @@
 "use client"; // Tells Next.js to run this safely on the client side
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export default function TodoPage() {
   const [list, setList] = useState<string[]>([]);
-  const [inputValue, setInputValue] = useState("");
+  const [editIndex, setEditIndex] = useState(-1);
+  const [task, setEditText] = useState<string>("");
+
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const handleAdd = () => {
-    if (inputValue.trim() === "") return;
-    setList([...list, inputValue]);
-    setInputValue(""); // Clear the input field
+    if (!inputRef.current) return;
+    if (inputRef.current.value.trim() === "") return;
+    setList([...list, inputRef.current.value]);
+    inputRef.current.value="";
   };
+
 
   const handleDelete = (indexToRemove: number) => {
     setList(list.filter((_, index) => index !== indexToRemove));
   };
 
+  const handleEdit = (indexToEdit: number) => {
+    setEditIndex(indexToEdit);
+  }
+  
+  
+
+  const handleSave = (indexToSave: number) => {
+    if(task.trim() === "" ){setEditIndex(-1); return;}
+    setList(list.map((item, index) => index === indexToSave ? task : item));
+    setEditIndex(-1);
+    setEditText("");
+  }
+
   return (
     <div className="p-8 max-w-md mx-auto container">
-      {/* Input Section */}
+      
       <div className="flex gap-2 mb-4">
         <input
+        
           type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          id="input"
+          ref = {inputRef}
           className="border p-2 rounded w-full text-black"
           placeholder="Add a task..."
         />
@@ -32,22 +51,50 @@ export default function TodoPage() {
         </button>
       </div>
 
-      {/* Rendered List Section */}
+     
       <div className="flex flex-col gap-4">
         {list.map((item, index) => (
-          <div key={index} className="flex flex-row flex-grow border-gray-400 py-2 px-2 items-center rounded-md bg-gray-500/40">
-            <div className="text-[20px] w-60 text-white">{item}</div>
-            
-            <button 
-              onClick={() => handleDelete(index)} 
-              className=" mr-2 text-center bg-red-700 rounded-md py-2 text-white w-16"
-            >
-             Delete
-            </button>
-            
-            <button className=" bg-blue-400 rounded-md py-2 px-3 text-white w-16">
-              Edit
-            </button>
+          <div key={index} className="flex flex-row border-gray-400 items-center py-2 px-2 rounded-md bg-gray-500/40">
+           {editIndex===index ? 
+            (
+              <>
+              <input className="text-[20px] w-60 text-white" 
+              placeholder ={item} 
+              value={task} 
+              onChange={(e) => setEditText(e.target.value)}
+              />
+              
+              
+              <button 
+                onClick={() => handleSave(index)} 
+                className=" mr-2 text-center ml-auto bg-blue-700 rounded-md py-2 text-white w-16"
+              >
+              Save
+              </button>
+              </> 
+            ) : ( 
+              <>
+              <div className="text-[20px] w-60 text-white">{item}</div>
+              
+              <button 
+                onClick={() => handleDelete(index)} 
+                className=" mr-2 text-center bg-red-700 rounded-md py-2 text-white w-16"
+              >
+              Delete
+              </button>
+              
+              <button className=" bg-blue-400 rounded-md py-2 px-3 text-white w-16"
+                onClick={() =>{
+                  handleEdit(index);
+                  setEditText(item);
+                }}
+                
+              >
+                Edit
+              </button>
+              </> 
+           )
+          }
           </div>
         ))}
       </div>
